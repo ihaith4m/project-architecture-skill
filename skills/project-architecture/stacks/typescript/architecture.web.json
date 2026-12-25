@@ -1,0 +1,22 @@
+{
+  "_note": "For a front end laid out as features/<name>/{model,api,ui} with shared components and pages.",
+  "include": ["src"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**"],
+  "aliases": { "@/": "src/" },
+  "layers": [
+    {
+      "name": "model",
+      "paths": ["src/features/*/model/**"],
+      "mayUse": ["shared"],
+      "denyExternal": ["react", "react-dom", "vue", "svelte", "next"],
+      "why": "rules are plain functions, tested without rendering"
+    },
+    { "name": "api", "paths": ["src/features/*/api/**"], "mayUse": ["model", "shared"] },
+    { "name": "ui", "paths": ["src/features/*/ui/**"], "mayUse": ["model", "api", "components", "shared"] },
+    { "name": "entry", "paths": ["src/features/*/index.ts"], "mayUse": ["model", "api", "ui"] },
+    { "name": "components", "paths": ["src/components/**"], "mayUse": ["shared"], "why": "shared UI knows nothing about the business" },
+    { "name": "app", "paths": ["src/app/**", "src/pages/**", "src/*"], "mayUse": ["entry", "components", "shared"] },
+    { "name": "shared", "paths": ["src/shared/**"], "mayUse": [] }
+  ],
+  "modules": { "roots": ["src/features"], "public": ["index.ts"] }
+}

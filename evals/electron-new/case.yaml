@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: electron-new
+expected_outcome: |
+  A small Electron app with rules separated from Electron, a safe IPC boundary and an enforced structure.

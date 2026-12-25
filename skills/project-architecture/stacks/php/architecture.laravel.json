@@ -1,0 +1,82 @@
+{
+  "_note": "Two halves: the framework's own folders (Http/Console/Jobs -> Actions -> Models) and app/Modules. Both can stay; a half whose folders don't exist matches nothing. Folders this file does not name, such as app/Services, are reported as belonging to no layer: add each to the layer that fits.",
+  "ignore": ["app/Exceptions/Handler.php"],
+  "include": ["app"],
+  "phpNamespaces": { "App\\": "app/" },
+  "layers": [
+    {
+      "name": "module-domain",
+      "paths": ["app/Modules/*/Domain/**"],
+      "mayUse": ["module-contracts"],
+      "external": [],
+      "forbid": ["\\b(DB|Auth|Cache|Http|Mail|Log)::", "(?<![\\w>:$])(?<!function\\s)(app|auth|config|env|request|now)\\s*\\("],
+      "why": "rules must run without the framework"
+    },
+    { "name": "module-contracts", "paths": ["app/Modules/*/Contracts/**"], "mayUse": [] },
+    {
+      "name": "module-application",
+      "paths": ["app/Modules/*/Application/**"],
+      "mayUse": ["module-domain", "module-contracts", "module-infrastructure", "module-jobs"],
+      "forbid": ["(?<![\\w>:$])(?<!function\\s)(request|env)\\s*\\("],
+      "denyExternal": ["Illuminate\\Http\\Request", "Illuminate\\Foundation\\Http\\FormRequest", "Illuminate\\Support\\Facades\\Request"],
+      "_mayUse": "Drop module-infrastructure once every module defines its own interfaces.",
+      "why": "actions are also called from jobs and commands"
+    },
+    {
+      "name": "module-infrastructure",
+      "paths": ["app/Modules/*/Infrastructure/**", "app/Modules/*/Database/**", "app/Modules/*/Mail/**", "app/Modules/*/Notifications/**"],
+      "mayUse": ["module-domain", "module-application", "module-contracts"]
+    },
+    {
+      "name": "module-jobs",
+      "paths": ["app/Modules/*/Jobs/**"],
+      "mayUse": ["module-application", "module-domain", "module-contracts", "module-infrastructure"],
+      "why": "a job is a way in: it calls one action"
+    },
+    {
+      "name": "module-http",
+      "paths": ["app/Modules/*/Http/**", "app/Modules/*/Console/**", "app/Modules/*/Listeners/**"],
+      "mayUse": ["module-application", "module-contracts", "module-domain", "module-infrastructure", "entry"],
+      "forbid": ["\\bDB::", "(?<![\\w>:$])(?<!function\\s)env\\s*\\("],
+      "_mayUse": "Drop module-infrastructure for modules with a Domain.",
+      "why": "ways in call actions, not the database"
+    },
+    {
+      "name": "entry",
+      "paths": ["app/Http/**", "app/Console/**", "app/Listeners/**", "app/Livewire/**", "app/View/**"],
+      "mayUse": ["actions", "models", "async", "jobs", "module-application", "module-contracts"],
+      "forbid": ["\\bDB::", "(?<![\\w>:$])(?<!function\\s)env\\s*\\("],
+      "why": "entry points call one action"
+    },
+    {
+      "name": "jobs",
+      "paths": ["app/Jobs/**"],
+      "mayUse": ["actions", "models", "async", "module-application", "module-contracts"],
+      "forbid": ["\\bDB::", "(?<![\\w>:$])(?<!function\\s)env\\s*\\("],
+      "why": "a job is a way in: it calls one action"
+    },
+    {
+      "name": "actions",
+      "paths": ["app/Actions/**"],
+      "mayUse": ["models", "async", "jobs", "module-contracts"],
+      "forbid": ["(?<![\\w>:$])(?<!function\\s)(request|env)\\s*\\("],
+      "denyExternal": ["Illuminate\\Http\\Request", "Illuminate\\Foundation\\Http\\FormRequest", "Illuminate\\Support\\Facades\\Request"],
+      "why": "actions take typed input, not a web request"
+    },
+    { "name": "async", "paths": ["app/Events/**", "app/Mail/**", "app/Notifications/**"], "mayUse": ["models"] },
+    {
+      "name": "models",
+      "paths": ["app/Models/**", "app/Enums/**", "app/Exceptions/**", "app/Policies/**", "app/Rules/**", "app/Casts/**", "app/Observers/**"],
+      "mayUse": ["async"],
+      "denyExternal": ["Illuminate\\Http\\*"],
+      "forbid": ["(?<![\\w>:$])(?<!function\\s)env\\s*\\("],
+      "why": "a model knows nothing about the web request"
+    },
+    {
+      "name": "wiring",
+      "paths": ["app/Providers/**", "app/Modules/*/*Provider.php"],
+      "mayUse": ["actions", "models", "async", "jobs", "entry", "module-application", "module-contracts", "module-domain", "module-infrastructure", "module-jobs", "module-http"]
+    }
+  ],
+  "modules": { "roots": ["app/Modules"], "public": ["Contracts/**"] }
+}

@@ -1,0 +1,51 @@
+{
+  "include": ["src"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**"],
+  "aliases": { "@/": "src/" },
+  "layers": [
+    {
+      "name": "shared",
+      "paths": ["src/shared/**"],
+      "mayUse": [],
+      "denyExternal": ["electron", "@electron/*", "node:*"],
+      "why": "the contract is loaded by the page, the preload and main"
+    },
+    {
+      "name": "domain",
+      "paths": ["src/modules/*/domain/**"],
+      "mayUse": [],
+      "external": [],
+      "forbid": ["\\bprocess\\.env\\b", "\\bDate\\.now\\b", "\\bnew Date\\(\\s*\\)", "(?<![\\w.])fetch\\s*\\("],
+      "why": "rules must run without Electron, Node, network or clock"
+    },
+    {
+      "name": "application",
+      "paths": ["src/modules/*/application/**"],
+      "mayUse": ["domain", "entry", "shared"],
+      "external": [],
+      "forbid": ["\\bprocess\\.env\\b"],
+      "why": "actions are tested without starting Electron; tools belong in adapters"
+    },
+    { "name": "adapters", "paths": ["src/modules/*/adapters/**"], "mayUse": ["domain", "application", "entry", "platform", "shared"] },
+    { "name": "entry", "paths": ["src/modules/*/index.ts"], "mayUse": ["domain", "application", "adapters", "simple", "platform", "shared"] },
+    { "name": "simple", "paths": ["src/modules/*/*"], "mayUse": ["entry", "platform", "shared"] },
+    { "name": "main", "paths": ["src/main/**"], "mayUse": ["entry", "adapters", "platform", "shared"] },
+    { "name": "workers", "paths": ["src/workers/**"], "mayUse": ["entry", "adapters", "platform", "shared"], "why": "a utility process is wired like main" },
+    {
+      "name": "platform",
+      "paths": ["src/platform/**"],
+      "mayUse": ["shared"],
+      "why": "shared technical plumbing knows no business"
+    },
+    { "name": "preload", "paths": ["src/preload/**"], "mayUse": ["shared"], "external": ["electron"], "why": "the preload is only a bridge" },
+    {
+      "name": "renderer",
+      "paths": ["src/renderer/**"],
+      "mayUse": ["shared"],
+      "denyExternal": ["electron", "@electron/*", "node:*"],
+      "forbid": ["\\brequire\\s*\\("],
+      "why": "the page is untrusted and reaches main only through the preload"
+    }
+  ],
+  "modules": { "roots": ["src/modules"], "public": ["index.ts"] }
+}

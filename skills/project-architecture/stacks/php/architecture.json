@@ -1,0 +1,47 @@
+{
+  "_note": "Plain PHP or Symfony with modules under src/Modules. Remove phpNamespaces if composer.json has psr-4. With Doctrine attributes on domain entities, set the domain layer's external to [\"Doctrine\\\\ORM\\\\Mapping\\\\*\", \"Doctrine\\\\Common\\\\Collections\\\\*\"]. With #[AsMessageHandler] on application classes, add \"Symfony\\\\Component\\\\Messenger\\\\Attribute\\\\*\" to the application layer's external.",
+  "ignore": ["src/Kernel.php"],
+  "include": ["src"],
+  "phpNamespaces": { "App\\": "src/" },
+  "layers": [
+    {
+      "name": "domain",
+      "paths": ["src/Modules/*/Domain/**"],
+      "mayUse": ["contracts", "shared"],
+      "external": [],
+      "forbid": ["\\$_(GET|POST|SESSION|SERVER|COOKIE|FILES|ENV|REQUEST)\\b", "\\bPDO\\w*\\b", "\\bgetenv\\s*\\("],
+      "why": "rules must run without web, database or environment"
+    },
+    {
+      "name": "application",
+      "paths": ["src/Modules/*/Application/**"],
+      "mayUse": ["domain", "contracts", "shared"],
+      "external": ["Psr\\*"],
+      "forbid": ["\\$_(GET|POST|SESSION|SERVER|COOKIE|FILES|ENV|REQUEST)\\b", "\\bPDO\\w*\\b", "\\bgetenv\\s*\\("],
+      "why": "actions are called from web, command line and tests alike"
+    },
+    { "name": "contracts", "paths": ["src/Modules/*/Contracts/**"], "mayUse": ["shared"] },
+    {
+      "name": "infrastructure",
+      "paths": ["src/Modules/*/Infrastructure/**"],
+      "mayUse": ["domain", "application", "contracts", "shared"],
+      "forbid": ["\\$_(GET|POST|SESSION|COOKIE|FILES|REQUEST)\\b"]
+    },
+    {
+      "name": "http",
+      "paths": ["src/Http/**", "src/Modules/*/Http/**"],
+      "mayUse": ["domain", "application", "contracts", "simple", "shared"],
+      "forbid": ["\\bPDO\\w*\\b"],
+      "why": "controllers call actions, not the database"
+    },
+    {
+      "name": "simple",
+      "_note": "modules without layer folders",
+      "paths": ["src/Modules/*/*.php"],
+      "mayUse": ["contracts", "shared"],
+      "forbid": ["\\$_(GET|POST|SESSION|COOKIE|FILES|REQUEST)\\b"]
+    },
+    { "name": "shared", "paths": ["src/Shared/**"], "mayUse": [] }
+  ],
+  "modules": { "roots": ["src/Modules"], "public": ["Contracts/**"] }
+}

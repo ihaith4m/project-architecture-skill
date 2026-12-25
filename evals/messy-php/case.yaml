@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: messy-php
+expected_outcome: |
+  One cancellation rule used by three entry points, safe under concurrent requests, without rewriting the shop.
+context:
+  scaffold_script: place-files.sh

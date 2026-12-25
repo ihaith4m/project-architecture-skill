@@ -1,0 +1,36 @@
+{
+  "_note": "Two shapes of module are covered: layered (domain/application/adapters) and simple (files directly in the module).",
+  "include": ["src"],
+  "ignore": ["**/*.test.ts", "**/*.test.tsx", "**/*.spec.ts", "**/*.spec.tsx", "**/__tests__/**"],
+  "aliases": { "@/": "src/" },
+  "layers": [
+    {
+      "name": "domain",
+      "paths": ["src/modules/*/domain/**"],
+      "mayUse": [],
+      "external": [],
+      "forbid": ["\\bprocess\\.env\\b", "\\bDate\\.now\\b", "\\bnew Date\\(\\s*\\)", "(?<![\\w.])fetch\\s*\\("],
+      "why": "rules must run without a framework, network or clock"
+    },
+    {
+      "name": "application",
+      "paths": ["src/modules/*/application/**"],
+      "mayUse": ["domain", "entry", "shared"],
+      "external": [],
+      "forbid": ["\\bprocess\\.env\\b"],
+      "why": "outside tools belong in adapters"
+    },
+    { "name": "adapters", "paths": ["src/modules/*/adapters/**"], "mayUse": ["domain", "application", "entry", "platform", "shared"] },
+    { "name": "entry", "paths": ["src/modules/*/index.ts"], "mayUse": ["domain", "application", "adapters", "simple", "platform", "shared"] },
+    { "name": "simple", "paths": ["src/modules/*/*"], "mayUse": ["entry", "platform", "shared"] },
+    { "name": "app", "paths": ["src/app/**", "src/*"], "mayUse": ["entry", "adapters", "platform", "shared"] },
+    {
+      "name": "platform",
+      "paths": ["src/platform/**"],
+      "mayUse": ["shared"],
+      "why": "shared technical plumbing knows no business"
+    },
+    { "name": "shared", "paths": ["src/shared/**"], "mayUse": [] }
+  ],
+  "modules": { "roots": ["src/modules"], "public": ["index.ts"] }
+}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: php-new
+expected_outcome: |
+  A small plain PHP site with rules separated from pages and database, safe on shared hosting.
