@@ -2,7 +2,7 @@
 
 An agent skill for software architecture: it makes an AI coding assistant decide where code belongs *before* writing it. Clean, layered, modular architecture for PHP, Laravel, Symfony, TypeScript, Node.js, Electron, Python, Java, C# and Go, with an automated check that keeps the boundaries.
 
-A skill is a folder of instructions that an AI coding assistant or AI agent loads when a task calls for it. This one follows the open [Agent Skills](https://agentskills.io) format (SKILL.md).
+A skill is a folder of instructions that an AI coding assistant or AI agent loads when a task calls for it. This one follows the open [Agent Skills](https://agentskills.io) format (`SKILL.md`), so it works with any coding agent that supports that format: Codex, Cursor, Antigravity, Gemini CLI, GitHub Copilot and others.
 
 **General and specific at once.** The core holds for any programming language. Each language or framework adds a folder with only what is particular to it, and an assistant reads just the one your project needs.
 
